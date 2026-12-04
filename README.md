@@ -2,6 +2,8 @@
 
 Tajweed is a web app for practicing Quran recitation across Juz 28–30. It follows your place as you recite. After you stop, it can mark sounds to review in eligible ayat. Lessons, practice progress, and streaks are available on the learning path.
 
+![Tajweed practice screen showing the first ayah of Al-Mulk, with ayah navigation and recorder controls](docs/tajweed-practice.png)
+
 ## Quick start
 
 Use Node.js 22.12 or later, or Node.js 20.19+ in the 20.x series.
