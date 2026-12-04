@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="round" data-buttons="solid">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fff8ed" />
+    <meta name="description" content="Practice all 57 surahs in Juz’ Amma, Juz 29, and Juz 28, one lesson at a time." />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta property="og:title" content="Tajweed · Quran practice" />
+    <meta property="og:description" content="Practice all 57 surahs in Juz’ Amma, Juz 29, and Juz 28, one lesson at a time." />
+    <meta property="og:image" content="%BASE_URL%icons/tajweed-512.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="%BASE_URL%icons/tajweed-192.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/tajweed-192.png" />
+    <title>Tajweed · Quran practice</title>
+  </head>
+  <body>
+    <a class="skip-link" data-course-view href="#main">Skip to lessons</a>
+    <header class="header" data-course-view>
+      <div class="wrap header-inner">
+        <a class="brand" href="%BASE_URL%" aria-label="Tajweed home">
+          <span class="brand-mark" aria-hidden="true"><span class="book-icon"></span></span>
+          Tajweed
+        </a>
+        <button id="appearance" class="secondary appearance" type="button" aria-label="Dark mode" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" data-course-view tabindex="-1" class="wrap">
+      <h1 class="sr-only">Learning path</h1>
+
+      <div class="progress-summary path-status">
+        <p id="streak-count" hidden></p>
+        <p class="progress-note" hidden>Progress is available for this visit.</p>
+      </div>
+
+      <div id="learning-path">
+        <template id="juz-template">
+          <section class="course-grid">
+            <h2 class="course-title"></h2>
+            <p class="progress-summary"></p>
+            <div class="course-units"></div>
+          </section>
+        </template>
+        <noscript><p>Turn on JavaScript to open the lessons and save your progress.</p></noscript>
+      </div>
+
+      <p id="practice-announcement" class="sr-only" role="status"></p>
+
+      <section id="debug" class="debug" hidden aria-label="Recorder diagnostics">
+        <button id="sample" class="secondary" type="button" disabled>Run sample clip</button>
+        <pre id="diagnosis" aria-live="polite"></pre>
+      </section>
+    </main>
+
+    <main id="lesson" class="wrap lesson-screen" aria-labelledby="lesson-title" hidden>
+      <div class="lesson-shell">
+        <header class="lesson-header">
+          <div>
+            <h1 id="lesson-title" tabindex="-1"></h1>
+          </div>
+          <button id="close-lesson" class="secondary close-lesson" type="button">
+            <span class="arrow arrow-back" aria-hidden="true"></span>Back to path
+          </button>
+        </header>
+        <section class="recorder" aria-labelledby="recorder-title">
+          <div class="ayah-panel">
+            <div class="ayah-reading">
+              <p class="ayah-label" id="ayah-label" role="status" hidden></p>
+              <p class="ayah-placeholder" id="ayah-placeholder" role="status">Loading ayah…</p>
+              <button id="retry-text" class="secondary" type="button" hidden>Retry loading the ayah</button>
+              <p class="ayah-text" id="ayah-text" lang="ar" dir="rtl" hidden></p>
+            </div>
+            <div id="review-panel" class="review" hidden>
+              <section class="feedback" aria-labelledby="feedback-title">
+                <h3 id="feedback-title">Tajweed feedback</h3>
+                <div id="feedback" aria-live="polite"></div>
+              </section>
+            </div>
+            <nav id="reading-navigation" class="reading-navigation" aria-label="Read ayat" hidden>
+              <button id="previous-ayah" class="secondary" type="button">
+                <span class="arrow arrow-back" aria-hidden="true"></span>Previous<span class="sr-only"> ayah</span>
+              </button>
+              <div class="verse-choice" id="verse-choice">
+                <label for="ayah">Ayah <input id="ayah" type="number" min="1" inputmode="numeric" value="1" aria-describedby="verse-error" /></label>
+              </div>
+              <button id="next-ayah" class="secondary" type="button">
+                Next<span class="sr-only"> ayah</span><span class="arrow" aria-hidden="true"></span>
+              </button>
+            </nav>
+            <p id="verse-error" role="status" hidden></p>
+          </div>
+          <div class="recorder-controls">
+            <div class="recorder-heading">
+              <h2 id="recorder-title">Recite aloud</h2>
+              <p class="status" id="status" role="status" tabindex="-1">Getting the recorder ready…</p>
+            </div>
+            <label class="reading-choice" for="reading">Reading
+              <select id="reading">
+                <option value="" selected>Choose for feedback</option>
+                <option value="hafs">Hafs ‘an ‘Asim</option>
+                <option value="other">Other reading</option>
+              </select>
+            </label>
+            <div class="actions">
+              <button id="listen" class="primary" type="button" disabled>Start reciting</button>
+              <button id="back-to-reading" class="secondary" type="button" hidden>Back to reading</button>
+              <button id="finish" class="primary" type="button" hidden>Stop reciting</button>
+              <button id="cancel" class="secondary" type="button" hidden>Cancel</button>
+              <button id="retry" class="secondary" type="button" aria-describedby="hint" hidden>Try again</button>
+            </div>
+            <p id="hint">The first visit needs an internet connection.</p>
+          </div>
+        </section>
+        <footer class="lesson-footer">
+          <button id="complete-lesson" class="secondary" type="button" disabled>Mark as practiced</button>
+          <a class="ayah-source" href="https://tanzil.net/">Quran text by Tanzil</a>
+        </footer>
+        <details id="sharing-settings" class="sharing-settings" hidden>
+          <summary>Recording sharing settings</summary>
+          <quranlab-sharing-settings></quranlab-sharing-settings>
+        </details>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
