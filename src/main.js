@@ -10,7 +10,7 @@ import quranTextUrl from './data/quran-uthmani.txt?url';
 import './style.css';
 
 const elements = Object.fromEntries(
-  ['appearance', 'listen', 'back-to-reading', 'finish', 'cancel', 'retry', 'sample', 'status', 'hint', 'debug', 'diagnosis', 'ayah', 'reading',
+  ['appearance', 'listen', 'back-to-reading', 'finish', 'cancel', 'retry', 'sample', 'status', 'hint', 'debug', 'diagnosis', 'ayah',
     'retry-text', 'reading-navigation', 'previous-ayah', 'next-ayah', 'verse-choice',
     'verse-error', 'ayah-label', 'ayah-text', 'ayah-placeholder', 'review-panel', 'feedback', 'sharing-settings'].map(id => [id, document.getElementById(id)]),
 );
@@ -142,8 +142,6 @@ function showRecorderState(state, detail) {
   elements['sharing-settings'].hidden = !ready || !controller.prepared().client?.sharing;
   const editable = editableStates.has(state);
   elements.ayah.disabled = !editable;
-  elements.reading.disabled = !editable;
-  elements.reading.parentElement.hidden = !editable || Boolean(review);
   syncAyahNavigation();
   elements['review-panel'].hidden = !review && state !== 'checking';
   path.setBusy(!editable);
@@ -223,7 +221,6 @@ function syncAyahNavigation() {
 function clearReview() {
   review = undefined;
   elements.listen.textContent = recorderState === 'idle' ? 'جهّزي المسجّل' : 'ابدئي التلاوة';
-  elements.reading.parentElement.hidden = !editableStates.has(recorderState);
   elements['review-panel'].hidden = true;
   elements['back-to-reading'].hidden = true;
   elements.feedback.replaceChildren();
@@ -301,7 +298,7 @@ elements.listen.addEventListener('click', async () => {
   if (!selected) return;
   path.setAyah(selected.ayah);
   const ayahCount = assignment?.last ?? quran[selected.surah].length - 1;
-  return practice.start({ ...selected, ayahCount, reading: elements.reading.value, ...controller.prepared() });
+  return practice.start({ ...selected, ayahCount, ...controller.prepared(), reading: 'hafs' });
 });
 
 elements['back-to-reading'].addEventListener('click', () => {
@@ -337,7 +334,7 @@ const reviewMessages = {
   unclear: 'لم تتضح بداية الآية أو نهايتها، فتعذّرت المراجعة.',
   'inside-stop': 'تعذّرت المراجعة لوجود وقفة في وسط الآية.',
   unavailable: 'تعذّرت مراجعة هذه الآية.',
-  'different-reading': 'لرؤية الملاحظات، اختاري حفص عن عاصم قبل التسجيل.',
+  'different-reading': 'المراجعة غير متاحة لهذه الرواية.',
   sharing: 'المراجعة غير متاحة أثناء مشاركة التسجيلات.',
   cancelled: 'أُلغيت مراجعة هذه الآية.',
 };

@@ -44,11 +44,16 @@ test('the full Quran is still accessible from the library dialog', () => {
   assert.ok(position('juz-choice') < position('surah-list'));
 });
 
-test('learners explicitly choose the reading used for feedback', () => {
-  assert.ok(position('reading') < position('listen'));
-  assert.match(html, /<option value="" selected>/u);
-  const entry = readFileSync(new URL('../src/practice-session.js', import.meta.url), 'utf8');
-  assert.equal(entry.includes("reading: 'hafs'"), false);
+test('practice starts with Hafs without a reading selector', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /id="reading"|حفص عن عاصم/u);
+  assert.doesNotMatch(main, /elements\.reading\b/u);
+  assert.match(main, /practice\.start\(\{[^}]*reading: 'hafs'/u);
+});
+
+test('Tanzil is credited in page metadata outside the lesson', () => {
+  assert.match(html, /<link rel="license"[^>]*tanzil\.net[^>]*Tanzil Project/u);
+  assert.doesNotMatch(html, /class="ayah-source"|نص القرآن من تنزيل/u);
 });
 
 test('the lesson gives learners access to the SDK sharing settings', () => {

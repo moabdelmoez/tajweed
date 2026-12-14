@@ -42,7 +42,7 @@ The schedule retains overlapping passages. A named surah with no range means the
 
 Choose **جهّزي المسجّل** on first use, then **ابدئي التلاوة** and grant microphone access. The live highlight follows your position. Choose **أنهي التلاوة** to review eligible ayat or **إلغاء** to discard the take. Reading and saving practice work without recording.
 
-Select **حفص عن عاصم** to receive Tajweed feedback. You can practice with other readings. The feedback panel explains flagged sounds, and wavy underlines mark words to revisit. **لم يحدّد المسجّل أصواتًا للمراجعة** means the checks found nothing to flag. Automatic feedback can be wrong. A qualified teacher can help interpret the results.
+Tajweed feedback assumes **حفص عن عاصم** for every recording. The feedback panel explains flagged sounds, and wavy underlines mark words to revisit. **لم يحدّد المسجّل أصواتًا للمراجعة** means the checks found nothing to flag. Automatic feedback can be wrong. A qualified teacher can help interpret the results.
 
 Review requires a complete ayah with reliable boundaries. The tracker can follow joined ayat, partial ayat, and ayat with mid-ayah stops during a take. The app skips them during review. If one check times out, review continues with the next eligible ayah.
 
@@ -76,6 +76,6 @@ After a successful online load of the built app, the service worker caches the i
 
 ## Credits and terms
 
-- **Quran text.** The complete Uthmani text is bundled verbatim with its copyright notice. Juz boundaries, surah names, and transliterations are from Tanzil Quran Metadata, © 2008–2009 Tanzil.info, CC BY. [Tanzil Uthmani text license](https://tanzil.net/docs/text_license) · [Tanzil Quran Metadata](https://tanzil.net/docs/quran_metadata)
+- **Quran text.** The complete Uthmani text from the [Tanzil Project](https://tanzil.net/) is bundled verbatim with its copyright notice. Juz boundaries, surah names, and transliterations are from Tanzil Quran Metadata, © 2008–2009 Tanzil.info, CC BY. [Tanzil Uthmani text license](https://tanzil.net/docs/text_license) · [Tanzil Quran Metadata](https://tanzil.net/docs/quran_metadata)
 - **Fonts.** Alexandria and Amiri Quran are distributed under the SIL Open Font License 1.1. [Alexandria license](public/fonts/alexandria-OFL.txt) · [Amiri Quran license](public/fonts/amiri-quran-OFL.txt) · [Hanken Grotesk license](public/fonts/hanken-grotesk-OFL.txt) · [Inter license](public/fonts/inter-OFL.txt)
 - **Recitation SDK.** Quran Lab's TajweedFormer runs inference on the learner's device. Its terms prohibit charging for model-powered features, presenting output as a religious ruling, and training another model on the model or its outputs. [Quran Lab SDK and terms](https://sdk.quranlab.ai/go/npm-tajweedformer)
