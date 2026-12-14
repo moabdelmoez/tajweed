@@ -153,8 +153,8 @@ test('configuration problems offer reading, and temporary failures offer retry',
   for (const code of ['missing_key', 'invalid_key', 'server_rejected', 'sdk_too_old']) {
     const result = recorderErrorMessage(Object.assign(new Error('Rejected'), { code }));
     assert.equal(result.retry, false);
-    assert.match(result.message, /You can still read and save your practice/u);
+    assert.match(result.message, /يمكنكِ القراءة وحفظ تقدّمكِ/u);
   }
   assert.deepEqual(recorderErrorMessage(Object.assign(new Error('Download failed'), { code: 'download_failed' })),
-    { message: 'Download failed', retry: true });
+    { message: 'تعذّر تشغيل المسجّل. تحقّقي من الاتصال وحاولي مجددًا.', retry: true });
 });

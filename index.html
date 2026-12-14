@@ -1,131 +1,212 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="round" data-buttons="solid">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fff8ed" />
-    <meta name="description" content="Practice all 57 surahs in Juz’ Amma, Juz 29, and Juz 28, one lesson at a time." />
-    <meta name="page-type" content="software" />
-    <meta name="site-kind" content="software" />
-    <meta property="og:title" content="Tajweed · Quran practice" />
-    <meta property="og:description" content="Practice all 57 surahs in Juz’ Amma, Juz 29, and Juz 28, one lesson at a time." />
-    <meta property="og:image" content="%BASE_URL%icons/tajweed-512.png" />
+    <meta name="theme-color" content="#fbf9ff" />
+    <meta name="description" content="رحلة خديجة لحفظ القرآن الكريم ومراجعته في ٥١ شهرًا، مع قطعة من لوحة الهدية لكل يوم تدرّب." />
+    <meta property="og:title" content="Quran Khadija" />
+    <meta property="og:description" content="خطة خديجة اليومية لحفظ القرآن الكريم ومراجعته." />
+    <meta property="og:image" content="%BASE_URL%assets/reading.jpg" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
-    <link rel="icon" type="image/png" href="%BASE_URL%icons/tajweed-192.png" />
-    <link rel="apple-touch-icon" href="%BASE_URL%icons/tajweed-192.png" />
-    <title>Tajweed · Quran practice</title>
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/khadija.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/khadija-192.png" />
+    <link rel="preload" href="%BASE_URL%fonts/alexandria.ttf" as="font" type="font/ttf" crossorigin />
+    <title>Quran Khadija</title>
   </head>
   <body>
-    <a class="skip-link" data-course-view href="#main">Skip to lessons</a>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2z"/></symbol>
+      <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h.1m4 0h.1m4 0h.1M8 17.5h.1m4 0h.1"/></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z"/><path d="M17 3v6m-3-3h6"/></symbol>
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol id="review" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+      <symbol id="connect" viewBox="0 0 24 24"><path d="m10 14 4-4m-6 1-3 3a4 4 0 0 0 6 6l4-4a4 4 0 0 0 0-6m1 3 3-3a4 4 0 0 0-6-6L9 8a4 4 0 0 0 0 6"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+      <symbol id="chevron" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+      <symbol id="piece" viewBox="0 0 28 28"><path d="M5 7h6a3.6 3.6 0 1 1 6 0h6v6a3.6 3.6 0 1 1 0 6v6h-6a3.6 3.6 0 1 0-6 0H4v-6a3.6 3.6 0 1 0 0-6V8q0-1 1-1Z"/></symbol>
+    </svg>
+    <a class="skip-link" data-course-view href="#main">تخطّي إلى وِرد اليوم</a>
     <header class="header" data-course-view>
       <div class="wrap header-inner">
-        <a class="brand" href="%BASE_URL%" aria-label="Tajweed home">
-          <span class="brand-mark" aria-hidden="true"><span class="book-icon"></span></span>
-          Tajweed
+        <a class="brand" href="%BASE_URL%" aria-label="قرآن خديجة">
+          <img src="%BASE_URL%icons/khadija.svg" alt="" width="40" height="40" />قرآن خديجة
         </a>
-        <button id="appearance" class="secondary appearance" type="button" aria-label="Dark mode" aria-pressed="false">
-          <span class="theme-icon" aria-hidden="true"></span>
-        </button>
+        <nav aria-label="التنقل الرئيسي">
+          <button id="home-tab" type="button" aria-current="page"><svg><use href="#home"/></svg>الرئيسية</button>
+          <button id="plan-tab" type="button"><svg><use href="#calendar"/></svg>خطة الحفظ</button>
+          <button id="library-tab" type="button" aria-haspopup="dialog"><svg><use href="#book"/></svg>المصحف</button>
+        </nav>
+        <div class="utilities">
+          <div>
+            <time id="date"></time>
+            <p id="streak-count" hidden></p>
+          </div>
+          <button id="appearance" class="secondary" type="button" aria-label="الوضع الليلي" aria-pressed="false">
+            <svg><use href="#moon"/></svg><svg><use href="#sun"/></svg>
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="main" data-course-view tabindex="-1" class="wrap">
-      <h1 class="sr-only">Learning path</h1>
-
-      <div class="progress-summary path-status">
-        <p id="streak-count" hidden></p>
-        <p class="progress-note" hidden>Progress is available for this visit.</p>
+      <p class="progress-note" hidden>سيبقى تقدّمكِ محفوظًا حتى تغلقي هذه الصفحة فقط.</p>
+      <div class="today">
+        <section class="daily" aria-labelledby="daily-title">
+          <img class="story" src="%BASE_URL%assets/reading.jpg" alt="" fetchpriority="high" />
+          <div class="daily-content">
+            <h1 id="daily-title" tabindex="-1">وِرد اليوم</h1>
+            <p id="day-label"></p>
+            <div id="assignments"></div>
+            <button class="primary" id="start-practice" type="button">
+              <span></span><svg aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+          </div>
+        </section>
+        <section class="gift" aria-labelledby="gift-heading">
+          <img src="%BASE_URL%assets/present.png" alt="" width="132" height="132" />
+          <h2 id="gift-heading">هديّتي</h2>
+          <p id="reward-hint">قطعة لكل يوم تدريب</p>
+          <div id="pieces" aria-hidden="true"></div>
+          <p id="puzzle-count" role="status"></p>
+          <button id="open-puzzle" type="button" aria-haspopup="dialog" hidden>افتحي اللوحة<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </section>
       </div>
-
-      <div id="learning-path">
-        <template id="juz-template">
-          <section class="course-grid">
-            <h2 class="course-title"></h2>
-            <p class="progress-summary"></p>
-            <div class="course-units"></div>
-          </section>
-        </template>
-        <noscript><p>Turn on JavaScript to open the lessons and save your progress.</p></noscript>
-      </div>
-
+      <section id="learning-path" aria-labelledby="plan-title">
+        <div class="plan-header">
+          <h2 id="plan-title" tabindex="-1">خطة الحفظ</h2>
+          <div class="month-nav">
+            <button type="button" id="previous-month" aria-label="الشهر السابق"><svg class="back" aria-hidden="true"><use href="#chevron"/></svg></button>
+            <select id="month-choice" aria-label="اختاري شهرًا من الخطة"></select>
+            <button type="button" id="next-month" aria-label="الشهر التالي"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+          </div>
+        </div>
+        <div class="month-progress"><progress id="month-progress"></progress><label for="month-progress" id="month-count"></label></div>
+        <div id="days"></div>
+        <noscript>فعّلي جافاسكربت لفتح خطة الحفظ وتسجيل تقدّمكِ.</noscript>
+      </section>
       <p id="practice-announcement" class="sr-only" role="status"></p>
-
-      <section id="debug" class="debug" hidden aria-label="Recorder diagnostics">
-        <button id="sample" class="secondary" type="button" disabled>Run sample clip</button>
-        <pre id="diagnosis" aria-live="polite"></pre>
+      <section id="debug" class="debug" hidden aria-label="فحص المسجّل">
+        <button id="sample" class="secondary" type="button" disabled>تشغيل العيّنة</button>
+        <pre dir="ltr" id="diagnosis" aria-live="polite"></pre>
       </section>
     </main>
+
+    <dialog id="library" aria-labelledby="library-title">
+      <form method="dialog" class="dialog-head">
+        <h2 id="library-title">المصحف</h2>
+        <button aria-label="إغلاق المصحف" class="secondary"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </form>
+      <label for="juz-choice">اختاري الجزء</label>
+      <select id="juz-choice"></select>
+      <div id="surah-list"></div>
+    </dialog>
+    <dialog id="review-list" aria-labelledby="review-title">
+      <form method="dialog" class="dialog-head">
+        <h2 id="review-title">سور المراجعة</h2>
+        <button aria-label="إغلاق القائمة" class="secondary"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </form>
+      <div id="review-items"></div>
+    </dialog>
 
     <main id="lesson" class="wrap lesson-screen" aria-labelledby="lesson-title" hidden>
       <div class="lesson-shell">
         <header class="lesson-header">
           <div>
             <h1 id="lesson-title" tabindex="-1"></h1>
+            <p id="lesson-detail"></p>
           </div>
           <button id="close-lesson" class="secondary close-lesson" type="button">
-            <span class="arrow arrow-back" aria-hidden="true"></span>Back to path
+            <svg class="back" aria-hidden="true"><use href="#chevron"/></svg>العودة
           </button>
         </header>
         <section class="recorder" aria-labelledby="recorder-title">
           <div class="ayah-panel">
             <div class="ayah-reading">
               <p class="ayah-label" id="ayah-label" role="status" hidden></p>
-              <p class="ayah-placeholder" id="ayah-placeholder" role="status">Loading ayah…</p>
-              <button id="retry-text" class="secondary" type="button" hidden>Retry loading the ayah</button>
+              <p class="ayah-placeholder" id="ayah-placeholder" role="status">جارٍ تحميل الآية…</p>
+              <button id="retry-text" class="secondary" type="button" hidden>حاولي تحميل الآية مجددًا</button>
               <p class="ayah-text" id="ayah-text" lang="ar" dir="rtl" hidden></p>
             </div>
             <div id="review-panel" class="review" hidden>
               <section class="feedback" aria-labelledby="feedback-title">
-                <h3 id="feedback-title">Tajweed feedback</h3>
+                <h3 id="feedback-title">ملاحظات على التلاوة</h3>
                 <div id="feedback" aria-live="polite"></div>
               </section>
             </div>
-            <nav id="reading-navigation" class="reading-navigation" aria-label="Read ayat" hidden>
+            <nav id="reading-navigation" class="reading-navigation" aria-label="قراءة الآيات" hidden>
               <button id="previous-ayah" class="secondary" type="button">
-                <span class="arrow arrow-back" aria-hidden="true"></span>Previous<span class="sr-only"> ayah</span>
+                <svg class="back" aria-hidden="true"><use href="#chevron"/></svg>السابقة
               </button>
               <div class="verse-choice" id="verse-choice">
-                <label for="ayah">Ayah <input id="ayah" type="number" min="1" inputmode="numeric" value="1" aria-describedby="verse-error" /></label>
+                <label for="ayah">الآية <input id="ayah" type="text" maxlength="3" inputmode="numeric" value="١" aria-describedby="verse-error" /></label>
               </div>
               <button id="next-ayah" class="secondary" type="button">
-                Next<span class="sr-only"> ayah</span><span class="arrow" aria-hidden="true"></span>
+                التالية<svg aria-hidden="true"><use href="#chevron"/></svg>
               </button>
             </nav>
             <p id="verse-error" role="status" hidden></p>
           </div>
           <div class="recorder-controls">
             <div class="recorder-heading">
-              <h2 id="recorder-title">Recite aloud</h2>
-              <p class="status" id="status" role="status" tabindex="-1">Getting the recorder ready…</p>
+              <h2 id="recorder-title">التلاوة بصوتكِ</h2>
+              <p class="status" id="status" role="status" tabindex="-1">جارٍ تجهيز المسجّل…</p>
             </div>
-            <label class="reading-choice" for="reading">Reading
+            <label class="reading-choice" for="reading">الرواية
               <select id="reading">
-                <option value="" selected>Choose for feedback</option>
-                <option value="hafs">Hafs ‘an ‘Asim</option>
-                <option value="other">Other reading</option>
+                <option value="" selected>اختاري لتلقّي الملاحظات</option>
+                <option value="hafs">حفص عن عاصم</option>
+                <option value="other">رواية أخرى</option>
               </select>
             </label>
             <div class="actions">
-              <button id="listen" class="primary" type="button" disabled>Start reciting</button>
-              <button id="back-to-reading" class="secondary" type="button" hidden>Back to reading</button>
-              <button id="finish" class="primary" type="button" hidden>Stop reciting</button>
-              <button id="cancel" class="secondary" type="button" hidden>Cancel</button>
-              <button id="retry" class="secondary" type="button" aria-describedby="hint" hidden>Try again</button>
+              <button id="listen" class="primary" type="button" disabled>ابدئي التلاوة</button>
+              <button id="back-to-reading" class="secondary" type="button" hidden>العودة للقراءة</button>
+              <button id="finish" class="primary" type="button" hidden>أنهي التلاوة</button>
+              <button id="cancel" class="secondary" type="button" hidden>إلغاء</button>
+              <button id="retry" class="secondary" type="button" aria-describedby="hint" hidden>حاولي مجددًا</button>
             </div>
-            <p id="hint">The first visit needs an internet connection.</p>
+            <p id="hint">يلزم الاتصال بالإنترنت في المرة الأولى.</p>
           </div>
         </section>
         <footer class="lesson-footer">
-          <button id="complete-lesson" class="secondary" type="button" disabled>Mark as practiced</button>
-          <a class="ayah-source" href="https://tanzil.net/">Quran text by Tanzil</a>
+          <button id="complete-lesson" class="secondary" type="button" disabled>أتممتُ التدريب</button>
+          <a class="ayah-source" href="https://tanzil.net/">نص القرآن من تنزيل</a>
         </footer>
         <details id="sharing-settings" class="sharing-settings" hidden>
-          <summary>Recording sharing settings</summary>
-          <quranlab-sharing-settings></quranlab-sharing-settings>
+          <summary>إعدادات مشاركة التسجيلات</summary>
+          <quranlab-sharing-settings lang="ar"></quranlab-sharing-settings>
         </details>
       </div>
     </main>
+    <dialog id="gift-puzzle" aria-labelledby="puzzle-title" aria-describedby="puzzle-note">
+      <div class="puzzle-header">
+        <span id="puzzle-day"></span>
+        <div id="puzzle-track" aria-hidden="true"></div>
+        <button id="close-puzzle" class="secondary" type="button" aria-label="إغلاق اللوحة"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <div role="status">
+        <h2 id="puzzle-title"></h2>
+        <p id="puzzle-note"></p>
+      </div>
+      <div class="puzzle-mat">
+        <canvas id="puzzle-board" width="1080" height="972" role="img"></canvas>
+      </div>
+      <div class="puzzle-tray">
+        <button id="puzzle-piece" type="button" aria-label="ضعي القطعة في مكانها">
+          <canvas width="690" height="510" aria-hidden="true"></canvas>
+        </button>
+        <button id="puzzle-action" class="primary" type="button" autofocus></button>
+      </div>
+      <div id="puzzle-gifts" hidden>
+        <h3>هداياي</h3>
+        <ul></ul>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

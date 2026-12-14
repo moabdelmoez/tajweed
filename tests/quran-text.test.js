@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { courseJuz } from '../src/course.js';
 import { displayWords, parseQuranText } from '../src/quran-text.js';
 
 const source = () => readFileSync(new URL('../src/data/quran-uthmani.txt', import.meta.url), 'utf8');
@@ -27,13 +29,21 @@ test('keeps an unexpected reference length from placing a review mark on the wro
     .flatMap(span => span.indices), []);
 });
 
-test('the reading asset contains verbatim Juz 28–30 and the full source notice', () => {
-  const subset = readFileSync(new URL('../src/data/juz-28-30-uthmani.txt', import.meta.url), 'utf8');
-  const expected = source().slice(source().indexOf('\n58|1|') + 1);
-  assert.equal(subset, expected);
-  const quran = parseQuranText(subset, { firstSurah: 58 });
-  const countAyat = (first, last) => quran.slice(first, last + 1).reduce((sum, surah) => sum + surah.length - 1, 0);
-  assert.equal(countAyat(58, 66), 137);
-  assert.equal(countAyat(67, 77), 431);
-  assert.equal(countAyat(78, 114), 564);
+test('the reading asset preserves the complete Tanzil text and copyright notice verbatim', () => {
+  assert.equal(createHash('sha256').update(source()).digest('hex'),
+    'bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8');
+});
+
+test('juz ranges cover every ayah once, including divisions within a surah', () => {
+  const quran = parseQuranText(source());
+  const ayatByJuz = courseJuz.toReversed().map(({ lessons, start, end }) =>
+    lessons.toReversed().flatMap(surah => {
+      const first = surah === start.surah ? start.ayah : 1;
+      const last = (surah === end.surah ? end.ayah : undefined) ?? quran[surah].length - 1;
+      return Array.from({ length: last - first + 1 }, (_, index) => `${surah}:${first + index}`);
+    }));
+  assert.equal(ayatByJuz[1][0], '2:142');
+  assert.equal(ayatByJuz[1].at(-1), '2:252');
+  assert.deepEqual(ayatByJuz.slice(-3).map(ayat => ayat.length), [137, 431, 564]);
+  assert.deepEqual(ayatByJuz.flat(), quran.flatMap((ayat, surah) => ayat.slice(1).map((_, index) => `${surah}:${index + 1}`)));
 });

@@ -1,3 +1,4 @@
+import { number } from './arabic.js';
 import { Microphone, TajweedClient } from '@quran-lab/tajweedformer';
 import { createRecitationController, recorderErrorMessage } from './recitation.js';
 import { createAyahView } from './ayah-view.js';
@@ -5,7 +6,7 @@ import { createLearningPath } from './learning-path.js';
 import { createPracticeSession } from './practice-session.js';
 import { parseQuranText } from './quran-text.js';
 import { pruneStalePracticeAudio } from './take-audio.js';
-import quranTextUrl from './data/juz-28-30-uthmani.txt?url';
+import quranTextUrl from './data/quran-uthmani.txt?url';
 import './style.css';
 
 const elements = Object.fromEntries(
@@ -41,23 +42,23 @@ elements.appearance.addEventListener('click', () => {
 });
 
 const statusLabels = {
-  loading: 'Getting the recorder ready…',
-  ready: 'Ready to listen',
+  loading: 'جارٍ تجهيز المسجّل…',
+  ready: 'جاهز للاستماع',
   idle: '',
-  requesting: 'Requesting microphone access…',
-  sampling: 'Running the sample clip…',
-  waiting: 'Closing the previous sample…',
-  listening: 'Listening…',
-  finishing: 'Finishing the recitation…',
-  checking: 'Checking the completed recitation…',
-  canceling: 'Canceling…',
-  complete: 'Recitation complete',
-  error: 'Recorder unavailable',
+  requesting: 'بانتظار الإذن باستخدام الميكروفون…',
+  sampling: 'جارٍ تشغيل العيّنة…',
+  waiting: 'جارٍ إغلاق العيّنة السابقة…',
+  listening: 'نستمع إليكِ…',
+  finishing: 'جارٍ إنهاء التسجيل…',
+  checking: 'جارٍ مراجعة تلاوتكِ…',
+  canceling: 'جارٍ الإلغاء…',
+  complete: 'اكتملت التلاوة',
+  error: 'المسجّل غير متاح',
 };
 const statusHints = {
-  loading: 'The first visit needs an internet connection.',
-  listening: 'Choose Stop reciting when you’re done.',
-  canceling: 'If the microphone prompt is open, dismiss it to continue.',
+  loading: 'يلزم الاتصال بالإنترنت في المرة الأولى.',
+  listening: 'اضغطي «أنهي التلاوة» عندما تنتهين.',
+  canceling: 'أغلقي نافذة إذن الميكروفون للمتابعة.',
 };
 
 const readingButtons = [elements['previous-ayah'], elements['next-ayah']];
@@ -69,15 +70,17 @@ const view = createAyahView({
 });
 let quran;
 let selectedSurah;
+let assignment;
 let quranLoad;
 let textFailed = false;
 let recorderState = 'idle';
 let review;
 
 const path = createLearningPath({
-  onSelect(surah, ayah) {
+  onSelect(surah, ayah, task) {
+    assignment = task;
     selectedSurah = surah;
-    elements.ayah.valueAsNumber = ayah;
+    elements.ayah.value = number(ayah);
     clearReview();
     showSelection();
     if (recorderState === 'complete' || recorderState === 'ready') showRecorderState('ready');
@@ -85,11 +88,15 @@ const path = createLearningPath({
   onLeave() {
     practice.cancel();
     selectedSurah = undefined;
+    assignment = undefined;
   },
 });
 
 function selectedAyah() {
-  const ayah = elements.ayah.valueAsNumber;
+  const input = elements.ayah.value.replace(/[٠-٩]/gu, digit => String(digit.charCodeAt(0) - 0x660));
+  if (!/^\d{1,3}$/u.test(input)) return null;
+  const ayah = Number(input);
+  if (assignment && (ayah < assignment.first || ayah > assignment.last)) return null;
   return quran?.[selectedSurah]?.[ayah] ? { surah: selectedSurah, ayah } : null;
 }
 
@@ -100,12 +107,13 @@ function loadQuran() {
   textFailed = false;
   showSelection();
   quranLoad = fetch(quranTextUrl).then(async response => {
-    if (!response.ok) throw new Error('Could not load the Quran text.');
-    quran = parseQuranText(await response.text(), { firstSurah: 58 });
+    if (!response.ok) throw new Error('تعذّر تحميل نص القرآن.');
+    quran = parseQuranText(await response.text());
     path.setAyat(quran);
     if (selectedSurah && !selectedAyah()) {
-      elements.ayah.value = '1';
-      path.setAyah(1);
+      const first = assignment?.first ?? 1;
+      elements.ayah.value = number(first);
+      path.setAyah(first);
     }
   }).catch(() => {
     textFailed = true;
@@ -128,7 +136,7 @@ function showRecorderState(state, detail) {
   const ready = state === 'ready' || state === 'complete';
   elements.listen.disabled = (!ready && state !== 'idle') || !selectedAyah();
   elements.listen.hidden = !ready && state !== 'loading' && state !== 'idle';
-  elements.listen.textContent = review ? 'Recite again' : state === 'idle' ? 'Set up recorder' : 'Start reciting';
+  elements.listen.textContent = review ? 'أعيدي التلاوة' : state === 'idle' ? 'جهّزي المسجّل' : 'ابدئي التلاوة';
   elements.sample.disabled = !ready;
   elements['back-to-reading'].hidden = !ready || !review;
   elements['sharing-settings'].hidden = !ready || !controller.prepared().client?.sharing;
@@ -141,7 +149,7 @@ function showRecorderState(state, detail) {
   path.setBusy(!editable);
   elements.finish.hidden = state !== 'listening';
   elements.cancel.hidden = !cancelableStates.includes(state);
-  elements.cancel.textContent = state === 'checking' ? 'Cancel review' : 'Cancel';
+  elements.cancel.textContent = state === 'checking' ? 'إلغاء المراجعة' : 'إلغاء';
   const error = state === 'error' ? recorderErrorMessage(detail) : null;
   elements.retry.hidden = !error?.retry;
   elements.status.textContent = statusLabels[state];
@@ -179,42 +187,42 @@ sharingSettings.addEventListener('toggle', () => {
 });
 
 function showSelection() {
-  const max = quran?.[selectedSurah]?.length - 1;
-  if (max) elements.ayah.max = String(max);
-  else elements.ayah.removeAttribute('max');
+  const min = assignment?.first ?? 1;
+  const max = assignment?.last ?? quran?.[selectedSurah]?.length - 1;
 
   const selected = selectedAyah();
   let warning = '';
-  if (max && elements.ayah.value && !selected) warning = `Enter an ayah number from 1 to ${max}.`;
+  if (quran && max && elements.ayah.value && !selected) warning = `أدخلي رقم آية من ${number(min)} إلى ${number(max)}.`;
   elements['verse-error'].hidden = !warning;
   elements['verse-error'].textContent = warning;
   elements.ayah.setAttribute('aria-invalid', String(Boolean(warning)));
   elements.listen.disabled = !selected || !['idle', 'ready', 'complete'].includes(recorderState);
   elements['retry-text'].hidden = !textFailed;
-  elements['ayah-placeholder'].textContent = textFailed ? 'Could not load the Quran text.'
-    : quran ? 'Choose an ayah.' : 'Loading ayah…';
+  elements['ayah-placeholder'].textContent = textFailed ? 'تعذّر تحميل نص القرآن.'
+    : quran ? 'اختاري آية.' : 'جارٍ تحميل الآية…';
   syncAyahNavigation();
   path.setReadable(Boolean(selected));
   view.show(selected ? { ...selected, canonical: quran[selected.surah][selected.ayah] } : {});
 }
 
 function syncAyahNavigation() {
-  const max = quran?.[selectedSurah]?.length - 1;
-  const index = review?.index ?? (selectedAyah()?.ayah ?? 0) - 1;
-  const count = review?.results.length ?? max;
+  const first = assignment?.first ?? 1;
+  const last = assignment?.last ?? quran?.[selectedSurah]?.length - 1;
+  const index = review?.index ?? (selectedAyah()?.ayah ?? 0) - first;
+  const count = review?.results.length ?? (quran ? last - first + 1 : 0);
   elements['reading-navigation'].hidden = !editableStates.has(recorderState) || !(count > 1);
   elements['verse-choice'].hidden = Boolean(review);
-  elements['reading-navigation'].setAttribute('aria-label', review ? 'Review ayat' : 'Read ayat');
+  elements['reading-navigation'].setAttribute('aria-label', review ? 'مراجعة الآيات' : 'قراءة الآيات');
   for (const [i, button] of readingButtons.entries()) {
-    const direction = i === 0 ? 'Previous' : 'Next';
-    button.setAttribute('aria-label', direction + (review ? ' reviewed ayah' : ' ayah'));
+    const direction = i === 0 ? 'السابقة' : 'التالية';
+    button.setAttribute('aria-label', `الآية ${direction}${review ? ' في المراجعة' : ''}`);
     button.disabled = index < 0 || (i === 0 ? index === 0 : index >= count - 1);
   }
 }
 
 function clearReview() {
   review = undefined;
-  elements.listen.textContent = recorderState === 'idle' ? 'Set up recorder' : 'Start reciting';
+  elements.listen.textContent = recorderState === 'idle' ? 'جهّزي المسجّل' : 'ابدئي التلاوة';
   elements.reading.parentElement.hidden = !editableStates.has(recorderState);
   elements['review-panel'].hidden = true;
   elements['back-to-reading'].hidden = true;
@@ -236,7 +244,7 @@ for (const [index, button] of readingButtons.entries()) {
       review.index += direction;
       showReview();
     } else {
-      elements.ayah.valueAsNumber += direction;
+      elements.ayah.value = number(selectedAyah().ayah + direction);
       updateStartingAyah();
     }
     if (button.disabled) readingButtons[1 - index].focus();
@@ -257,13 +265,14 @@ const practice = createPracticeSession({
 
     if (progress) {
       const { ayah, current, total } = progress;
-      showRecorderState(state, `Checking ayah ${ayah} · ${current} of ${total}`);
-      elements.feedback.textContent = `Checking ayah ${ayah}…`;
+      showRecorderState(state, `مراجعة الآية ${number(ayah)} · ${number(current)} من ${number(total)}`);
+      elements.feedback.textContent = `جارٍ مراجعة الآية ${number(ayah)}…`;
       return;
     }
     let detail;
-    if (interrupted) detail = 'Recording was interrupted. Start a new take to try again.';
-    else if (error) detail = error.message || 'Could not record. Please try again.';
+    if (interrupted) detail = 'توقّف التسجيل. ابدئي تسجيلًا جديدًا.';
+    else if (error) detail = error.name === 'NotAllowedError' || error.code === 'microphone_denied'
+      ? 'اسمحي باستخدام الميكروفون ثم حاولي مجددًا.' : 'تعذّر التسجيل. حاولي مجددًا.';
     showRecorderState(state, detail);
   },
   onPosition({ surah, ayah, word, reference }) {
@@ -287,16 +296,16 @@ elements.listen.addEventListener('click', async () => {
     try { await controller.prepare(); } catch { /* The recorder displays its own error. */ }
     return;
   }
-  if (review) elements.ayah.valueAsNumber = review.results[review.index].ayah;
+  if (review) elements.ayah.value = number(review.results[review.index].ayah);
   const selected = selectedAyah();
   if (!selected) return;
   path.setAyah(selected.ayah);
-  const ayahCount = quran[selected.surah].length - 1;
+  const ayahCount = assignment?.last ?? quran[selected.surah].length - 1;
   return practice.start({ ...selected, ayahCount, reading: elements.reading.value, ...controller.prepared() });
 });
 
 elements['back-to-reading'].addEventListener('click', () => {
-  elements.ayah.valueAsNumber = review.results[review.index].ayah;
+  elements.ayah.value = number(review.results[review.index].ayah);
   updateStartingAyah();
   showRecorderState('ready');
   elements.ayah.focus();
@@ -324,13 +333,13 @@ function suggestionsFor(result) {
 }
 
 const reviewMessages = {
-  incomplete: 'Incomplete ayah',
-  unclear: 'Review unavailable · The ayah’s start or stop was unclear.',
-  'inside-stop': 'Review unavailable · This ayah included a stop mid-verse.',
-  unavailable: 'Review unavailable for this ayah.',
-  'different-reading': 'Feedback is available when you choose Hafs ‘an ‘Asim before recording.',
-  sharing: 'Review is unavailable while recording sharing is on.',
-  cancelled: 'Review canceled for this ayah.',
+  incomplete: 'لم يكتمل تسجيل الآية',
+  unclear: 'لم تتضح بداية الآية أو نهايتها، فتعذّرت المراجعة.',
+  'inside-stop': 'تعذّرت المراجعة لوجود وقفة في وسط الآية.',
+  unavailable: 'تعذّرت مراجعة هذه الآية.',
+  'different-reading': 'لرؤية الملاحظات، اختاري حفص عن عاصم قبل التسجيل.',
+  sharing: 'المراجعة غير متاحة أثناء مشاركة التسجيلات.',
+  cancelled: 'أُلغيت مراجعة هذه الآية.',
 };
 
 function showReview() {
@@ -345,12 +354,12 @@ function showReview() {
   syncAyahNavigation();
   elements.feedback.replaceChildren();
   const title = document.createElement('strong');
-  title.textContent = reviewMessages[result.status] ?? (suggestions.length ? 'Words to review' : 'No sounds marked for review.');
+  title.textContent = reviewMessages[result.status] ?? (suggestions.length ? 'كلمات للمراجعة' : 'لم يحدّد المسجّل أصواتًا للمراجعة.');
   elements.feedback.append(title);
   if (result.status === 'sharing') {
     const settingsLink = document.createElement('a');
     settingsLink.href = '#sharing-settings';
-    settingsLink.textContent = 'Manage recording sharing';
+    settingsLink.textContent = 'إدارة مشاركة التسجيلات';
     settingsLink.addEventListener('click', event => {
       event.preventDefault();
       sharingSettings.open = true;
@@ -360,7 +369,7 @@ function showReview() {
     item.append(settingsLink);
     elements.feedback.append(item);
   }
-  const labels = { vowel_sub: 'Vowel', vowel_del: 'Vowel', vowel_ins: 'Vowel', short_to_long: 'Vowel length', long_to_short: 'Vowel length', cons_sub: 'Letter', cons_del: 'Letter' };
+  const labels = { vowel_sub: 'الحركة', vowel_del: 'الحركة', vowel_ins: 'الحركة', short_to_long: 'طول الحركة', long_to_short: 'طول الحركة', cons_sub: 'الحرف', cons_del: 'الحرف' };
   for (const site of suggestions) {
     const cls = site.flagged.strict.site_class;
     const expected = site.window.map(id => tokens.name(id)).join(' ');
@@ -373,10 +382,10 @@ function showReview() {
       arabic.dir = 'rtl';
       arabic.textContent = word;
       item.append(arabic, ' · ');
-    } else item.append(`Word ${site.word + 1} · `);
-    const note = heard ? `The model may have heard ${heard} where the ayah has ${expected}.`
-      : `The model may have missed ${expected}.`;
-    item.append(`${labels[cls] ?? 'Sound'}. ${note}`);
+    } else item.append(`الكلمة ${number(site.word + 1)} · `);
+    const note = heard ? `ربما التقط المسجّل «${heard}» بدلًا من «${expected}».`
+      : `ربما لم يلتقط المسجّل «${expected}».`;
+    item.append(`${labels[cls] ?? 'الصوت'}. ${note}`);
     elements.feedback.append(item);
   }
 }

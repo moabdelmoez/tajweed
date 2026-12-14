@@ -2,12 +2,10 @@ const setupErrors = new Set(['missing_key', 'invalid_key', 'server_rejected', 's
 
 export function recorderErrorMessage(error) {
   if (setupErrors.has(error?.code)) {
-    if (error.code === 'missing_key') {
-      return { message: 'The recorder hasn’t been set up. You can still read and save your practice.', retry: false };
-    }
-    return { message: `${error.message} You can still read and save your practice.`, retry: false };
+    const reason = error.code === 'missing_key' ? 'لم يُضبط المسجّل بعد.' : 'المسجّل غير متاح على هذا الجهاز.';
+    return { message: `${reason} يمكنكِ القراءة وحفظ تقدّمكِ.`, retry: false };
   }
-  return { message: error?.message || 'Could not start the recorder.', retry: true };
+  return { message: 'تعذّر تشغيل المسجّل. تحقّقي من الاتصال وحاولي مجددًا.', retry: true };
 }
 
 export function createRecitationController({ key, createClient, onState = () => {} }) {

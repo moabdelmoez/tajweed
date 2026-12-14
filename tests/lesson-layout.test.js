@@ -16,10 +16,13 @@ test('the ayah and its feedback precede the action for another recording', () =>
   assert.doesNotMatch(html, /id="review-navigation"/u);
 });
 
-test('the course leads with its lesson list', () => {
-  assert.doesNotMatch(html, /class="hero-art"|id="start-lesson"/u);
-  const template = html.slice(position('juz-template'), html.indexOf('</template>'));
-  assert.match(template, /<h2 class="course-title"><\/h2>\s*<p class="progress-summary"><\/p>\s*<div class="course-units">/u);
+test('the Arabic home leads with the daily assignment and puzzle before the month calendar', () => {
+  assert.match(html, /<html lang="ar" dir="rtl">/u);
+  assert.match(html, /<title>Quran Khadija<\/title>/u);
+  assert.ok(position('assignments') < position('start-practice'));
+  assert.ok(position('start-practice') < position('days'));
+  assert.ok(position('open-puzzle') < position('days'));
+  assert.doesNotMatch(html, /id="juz-template"/u);
 });
 
 test('the ayah selector is grouped with navigation above recording controls', () => {
@@ -29,17 +32,16 @@ test('the ayah selector is grouped with navigation above recording controls', ()
 });
 
 test('progress uses text and hides streak and storage notes initially', () => {
-  assert.equal(html.includes('<progress'), false);
+  assert.match(html, /<label for="month-progress" id="month-count">/u);
   assert.match(html, /id="streak-count"[^>]*hidden/u);
   assert.match(html, /class="progress-note" hidden/u);
 });
 
-test('course rows use surah ranges and avoid decorative tiles and numbering', () => {
-  const path = readFileSync(new URL('../src/learning-path.js', import.meta.url), 'utf8');
-  assert.equal(path.includes('lesson-node'), false);
-  assert.equal(path.includes('unit-index'), false);
-  assert.equal(path.includes('Building up'), false);
-  assert.match(path, /surahNames\[lessons\.at\(-1\) - 1\]/u);
+test('the full Quran is still accessible from the library dialog', () => {
+  assert.match(html, /<dialog id="library"/u);
+  assert.ok(position('library-tab') < position('library'));
+  assert.ok(position('library') < position('juz-choice'));
+  assert.ok(position('juz-choice') < position('surah-list'));
 });
 
 test('learners explicitly choose the reading used for feedback', () => {
@@ -66,8 +68,8 @@ test('discarded and interrupted takes reset the displayed ayah together', () => 
 
 test('feedback describes marked sounds and treats deletion as omission', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.ok(main.includes('No sounds marked for review.'));
-  assert.ok(main.includes('may have missed'));
+  assert.ok(main.includes('لم يحدّد المسجّل أصواتًا للمراجعة.'));
+  assert.ok(main.includes('ربما لم يلتقط المسجّل'));
   assert.equal(main.includes("|| 'a pause'"), false);
 });
 

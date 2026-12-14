@@ -1,15 +1,17 @@
 {
   "id": "./",
-  "name": "Tajweed",
-  "short_name": "Tajweed",
-  "description": "Practice all 57 surahs in Juz’ Amma, Juz 29, and Juz 28.",
+  "name": "Quran Khadija",
+  "short_name": "Quran Khadija",
+  "description": "خطة خديجة لحفظ القرآن الكريم في ٥١ شهرًا.",
   "start_url": "./",
+  "lang": "ar",
+  "dir": "rtl",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fff8ed",
-  "theme_color": "#fff8ed",
+  "background_color": "#fbf9ff",
+  "theme_color": "#fbf9ff",
   "icons": [
-    { "src": "icons/tajweed-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/tajweed-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icons/khadija-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/khadija-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

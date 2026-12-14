@@ -1,5 +1,8 @@
-import { courseJuz, createProgressStore, lessonFromUrl, nextLesson, practiceStreak } from './course.js';
-import surahNames from './data/surahs.json';
+import { createProgressStore, lessonFromUrl, practiceStreak } from './course.js';
+import { createPlanStore, planDay } from './plan.js';
+import { createPlanView } from './plan-view.js';
+import { createGiftPuzzle } from './gift-puzzle.js';
+import { ayat, dayLabel, number, surahName, taskLabels } from './arabic.js';
 
 export function createLearningPath({ onSelect, onLeave }) {
   const find = id => document.getElementById(id);
@@ -8,68 +11,41 @@ export function createLearningPath({ onSelect, onLeave }) {
   const lessonTitle = find('lesson-title');
   const close = find('close-lesson');
   const complete = find('complete-lesson');
-  const progressNote = document.querySelector('.progress-note');
   const streakCount = find('streak-count');
-  const lessonRows = new Map();
   let storage;
   try { storage = window.localStorage; } catch { /* Practice still works without storage. */ }
-  const progressStore = createProgressStore(storage);
-  let progress = progressStore.read();
-  if (!storage) showTemporaryProgress();
+  const progress = createProgressStore(storage);
+  const assignments = createPlanStore(storage);
   let selected;
-  let opener;
   let courseScroll = 0;
   let busy = false;
   let readable = false;
+  let earnedPiece = false;
   let announcement;
+  let counts = [];
 
   function showTemporaryProgress() {
-    progressNote.hidden = false;
+    document.querySelector('.progress-note').hidden = false;
   }
+  if (!storage) showTemporaryProgress();
 
-  const sections = courseJuz.map(juz => {
-    const section = find('juz-template').content.firstElementChild.cloneNode(true);
-    const title = section.querySelector('.course-title');
-    title.id = `juz-${juz.number}-title`;
-    title.textContent = juz.title;
-    section.setAttribute('aria-labelledby', title.id);
-    const units = juz.units.map(lessons => createUnit(lessons, juz));
-    section.querySelector('.course-units').append(...units.map(unit => unit.details));
-    find('learning-path').append(section);
-    return { juz, units, progressSummary: section.querySelector('.progress-summary') };
+  const puzzle = createGiftPuzzle(day => {
+    if (!progress.placePiece(day)) showTemporaryProgress();
+    puzzle.update(progress.puzzle(progress.read().days));
+  });
+  const view = createPlanView({
+    start: ({ task, day }) => openLesson({ surah: task.surah, ayah: task.first, day, task }),
+    openSurah: (surah, ayah) => openLesson({ surah, ayah }),
   });
 
-  function createUnit(lessons, juz) {
-    const details = document.createElement('details');
-    details.className = 'course-unit';
-    details.name = `surah-range-${juz.number}`;
-    const summary = document.createElement('summary');
-    summary.className = 'unit-summary';
-    summary.innerHTML = '<span class="unit-title"></span><span class="unit-count"></span><span class="chevron" aria-hidden="true"></span>';
-    const [first] = surahNames[lessons[0] - 1];
-    const [last] = surahNames[lessons.at(-1) - 1];
-    summary.querySelector('.unit-title').textContent = `${first} to ${last}`;
-    const list = document.createElement('ol');
-    list.className = 'lesson-list';
-
-    for (const surah of lessons) {
-      const [name, arabic] = surahNames[surah - 1];
-      const item = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'lesson-row';
-      button.innerHTML = '<span class="lesson-details"><strong></strong><span class="lesson-meta"></span></span><bdi class="lesson-arabic" lang="ar" dir="rtl"></bdi>';
-      button.querySelector('strong').textContent = name;
-      button.querySelector('bdi').textContent = arabic;
-      const meta = button.querySelector('.lesson-meta');
-      lessonRows.set(surah, { button, meta, ayat: 0, juz });
-      button.addEventListener('click', () => openLesson(surah, button));
-      item.append(button);
-      list.append(item);
-    }
-
-    details.append(summary, list);
-    return { details, lessons, count: summary.querySelector('.unit-count') };
+  function render() {
+    const practice = progress.read();
+    const streak = practiceStreak(practice);
+    streakCount.hidden = streak === 0;
+    streakCount.textContent = streak === 1 ? 'يوم واحد' : streak === 2 ? 'يومان متتاليان'
+      : `${number(streak)} ${streak <= 10 ? 'أيام متتالية' : 'يومًا متتاليًا'}`;
+    puzzle.update(progress.puzzle(practice.days));
+    view.update(assignments.read());
   }
 
   function syncLessonActions() {
@@ -77,39 +53,43 @@ export function createLearningPath({ onSelect, onLeave }) {
     complete.disabled = busy || !readable;
   }
 
-  function openLesson(surah, source, { ayah = 1, fromHistory = false } = {}) {
-    if (lesson.hidden) {
-      opener = source;
-      courseScroll = window.scrollY;
-    } else if (surah === selected && fromHistory) {
-      onSelect(surah, ayah);
-      return;
+  function lessonUrl(selection) {
+    const url = new URL(location.href);
+    url.hash = '';
+    for (const key of ['surah', 'ayah', 'day', 'task']) url.searchParams.delete(key);
+    if (selection) {
+      url.searchParams.set('surah', selection.surah);
+      url.searchParams.set('ayah', selection.ayah);
+      if (selection.task) {
+        url.searchParams.set('day', selection.day.id);
+        url.searchParams.set('task', selection.task.kind);
+      }
     }
-    if (!fromHistory) {
-      const url = lessonUrl(surah, ayah);
-      url.hash = '';
-      history.pushState({ tajweedLesson: true }, '', url);
-    }
-    selected = surah;
-    const [name] = surahNames[surah - 1];
-    lessonTitle.textContent = name;
-    onSelect(surah, ayah);
+    return url;
+  }
+
+  function describeLesson() {
+    const { surah, task, day } = selected;
+    lessonTitle.textContent = `سورة ${surahName(surah)}`;
+    find('lesson-detail').textContent = task
+      ? `${dayLabel(day)} · ${taskLabels[task.kind]} · ${ayat(task, counts[surah])}` : 'قراءة حرّة';
+    complete.textContent = task ? `أتممتُ ${taskLabels[task.kind]}` : 'أتممتُ التدريب';
+  }
+
+  function openLesson(selection, fromHistory = false) {
+    puzzle.close();
+    view.close();
+    earnedPiece = false;
+    if (lesson.hidden) courseScroll = window.scrollY;
+    if (!fromHistory) history.pushState({ khadijaLesson: true }, '', lessonUrl(selection));
+    selected = selection;
+    if (selection.day) view.selectDay(selection.day, false);
+    describeLesson();
+    onSelect(selection.surah, selection.ayah, selection.task);
     for (const region of course) region.hidden = true;
     lesson.hidden = false;
     window.scrollTo(0, 0);
     lessonTitle.focus({ preventScroll: true });
-  }
-
-  function lessonUrl(surah, ayah) {
-    const url = new URL(location.href);
-    if (surah) {
-      url.searchParams.set('surah', surah);
-      url.searchParams.set('ayah', ayah);
-    } else {
-      url.searchParams.delete('surah');
-      url.searchParams.delete('ayah');
-    }
-    return url;
   }
 
   function returnToCourse() {
@@ -117,16 +97,16 @@ export function createLearningPath({ onSelect, onLeave }) {
     lesson.hidden = true;
     for (const region of course) region.hidden = false;
     window.scrollTo(0, courseScroll);
-    const group = opener?.closest('details');
-    const focusTarget = group?.open ? opener : group?.querySelector('summary');
-    focusTarget?.focus({ preventScroll: true });
-    focusTarget?.scrollIntoView({ block: 'nearest' });
+    find(selected.task ? 'start-practice' : 'library-tab').focus({ preventScroll: true });
+    selected = undefined;
     if (announcement) find('practice-announcement').textContent = announcement;
     announcement = undefined;
+    if (earnedPiece) puzzle.open();
+    earnedPiece = false;
   }
 
   function closeLesson() {
-    if (history.state?.tajweedLesson) history.back();
+    if (history.state?.khadijaLesson) history.back();
     else {
       history.replaceState(history.state, '', lessonUrl());
       returnToCourse();
@@ -134,74 +114,50 @@ export function createLearningPath({ onSelect, onLeave }) {
   }
 
   function restoreLocation() {
-    const route = lessonFromUrl(new URL(location.href));
-    if (route) openLesson(route.surah, lessonRows.get(route.surah).button, { ...route, fromHistory: true });
-    else if (!lesson.hidden) returnToCourse();
+    const url = new URL(location.href);
+    const route = lessonFromUrl(url);
+    if (route) {
+      const day = planDay(url.searchParams.get('day'));
+      const task = day?.tasks.find(item => item.surah === route.surah && item.kind === url.searchParams.get('task'));
+      if (task && (route.ayah < task.first || route.ayah > task.last)) route.ayah = task.first;
+      if (counts[route.surah] && route.ayah > counts[route.surah]) route.ayah = 1;
+      openLesson(task ? { ...route, task, day } : route, true);
+    } else if (!lesson.hidden) returnToCourse();
   }
 
   window.addEventListener('popstate', restoreLocation);
-
-  function render({ revealNextIn } = {}) {
-    const practiced = new Set(progress.practiced);
-    const streak = practiceStreak(progress);
-
-    streakCount.hidden = streak === 0;
-    streakCount.textContent = `${streak}-day streak`;
-
-    for (const { juz, units, progressSummary } of sections) {
-      const next = nextLesson(progress, juz.lessons);
-      const total = juz.lessons.filter(surah => practiced.has(surah)).length;
-      progressSummary.textContent = `${total} of ${juz.lessons.length} surahs practiced`;
-
-      for (const surah of juz.lessons) {
-        const { button, meta, ayat } = lessonRows.get(surah);
-        const done = practiced.has(surah);
-        button.dataset.lessonState = done ? 'practiced' : surah === next ? 'next' : 'available';
-        if (surah === next) button.setAttribute('aria-current', 'step');
-        else button.removeAttribute('aria-current');
-        const status = done ? 'Practiced' : surah === next ? 'Up next' : '';
-        meta.textContent = [status, ayat ? `${ayat} ayat` : ''].filter(Boolean).join(' · ');
-      }
-
-      for (const { details, lessons, count } of units) {
-        count.textContent = `${lessons.filter(surah => practiced.has(surah)).length}/${lessons.length}`;
-        if (juz === revealNextIn && lessons.includes(next ?? juz.lessons[0])) details.open = true;
-      }
-    }
-  }
-
   close.addEventListener('click', closeLesson);
   lesson.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !busy && !event.defaultPrevented) closeLesson();
   });
 
   complete.addEventListener('click', () => {
-    if (!progressStore.save(selected)) showTemporaryProgress();
-    progress = progressStore.read();
-    render({ revealNextIn: lessonRows.get(selected).juz });
-    announcement = `${surahNames[selected - 1][0]} marked as practiced.`;
+    const { surah, task, day } = selected;
+    const date = new Date();
+    const previousDays = progress.read().days.length;
+    if (!progress.save(surah, date)) showTemporaryProgress();
+    if (task && !assignments.save(day, task, date)) showTemporaryProgress();
+    earnedPiece = progress.read().days.length > previousDays;
+    render();
+    announcement = `سجّلنا تدريبكِ على سورة ${surahName(surah)}.`;
     closeLesson();
   });
 
   window.addEventListener('storage', event => {
-    if (event.storageArea !== storage || !progressStore.affects(event.key)) return;
-    progress = progressStore.read();
-    render();
+    if (event.storageArea === storage && (progress.affects(event.key) || assignments.affects(event.key))) render();
   });
-  window.addEventListener('focus', () => {
-    progress = progressStore.read();
-    render();
-  });
-  render({ revealNextIn: courseJuz[0] });
+  window.addEventListener('focus', render);
+  render();
 
   return {
     restoreLocation,
     setAyah(ayah) {
-      if (!lesson.hidden) history.replaceState(history.state, '', lessonUrl(selected, ayah));
+      if (!lesson.hidden) history.replaceState(history.state, '', lessonUrl({ ...selected, ayah }));
     },
     setAyat(quran) {
-      for (const [surah, row] of lessonRows) row.ayat = quran[surah].length - 1;
-      render();
+      counts = quran.map(surah => surah.length - 1);
+      view.setAyat(quran);
+      if (selected) describeLesson();
     },
     setBusy(value) {
       busy = value;

@@ -1,3 +1,4 @@
+import { number } from './arabic.js';
 import { displayWords } from './quran-text.js';
 
 export function createAyahView({ label, text, placeholder }) {
@@ -10,7 +11,7 @@ export function createAyahView({ label, text, placeholder }) {
     label.hidden = !canonical;
     text.hidden = !canonical;
     placeholder.hidden = Boolean(canonical);
-    const caption = canonical ? `Ayah ${ayah}` : '';
+    const caption = canonical ? `الآية ${number(ayah)}` : '';
     if (label.textContent !== caption) label.textContent = caption;
     const spans = displayWords(canonical ?? '', { surah, ayah, wordCount: reference?.wordCount });
     const document = text.ownerDocument;

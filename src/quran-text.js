@@ -5,9 +5,7 @@ const expandedOpenings = new Set([
   '36:1', '40:1', '41:1', '42:1', '42:2', '43:1', '44:1', '45:1', '46:1',
 ]);
 
-const ayahTotals = { 1: 6236, 58: 1132, 78: 564 };
-
-export function parseQuranText(source, { firstSurah = 1 } = {}) {
+export function parseQuranText(source) {
   const quran = Array.from({ length: 115 }, () => ['']);
   let total = 0;
   for (const line of source.split(/\r?\n/)) {
@@ -15,7 +13,7 @@ export function parseQuranText(source, { firstSurah = 1 } = {}) {
     if (!match) continue;
     const surah = Number(match[1]);
     const ayah = Number(match[2]);
-    if (surah < firstSurah || surah > 114 || ayah !== quran[surah].length) {
+    if (surah < 1 || surah > 114 || ayah !== quran[surah].length) {
       throw new Error('The Quran text contains an invalid ayah sequence.');
     }
     const text = match[3];
@@ -23,7 +21,7 @@ export function parseQuranText(source, { firstSurah = 1 } = {}) {
     quran[surah].push(ayah === 1 && surah !== 1 && surah !== 9 ? text.replace(/^(?:\S+ ){4}/u, '') : text);
     total++;
   }
-  if (total !== ayahTotals[firstSurah] || quran.slice(firstSurah).some(surah => surah.length === 1)) {
+  if (total !== 6236 || quran.slice(1).some(surah => surah.length === 1)) {
     throw new Error('The Quran text is incomplete.');
   }
   return quran;
